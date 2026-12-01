@@ -3,87 +3,125 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Bardan Tamang's TGF Resource Allocation Analysis project overview">
-<title>TGF Resource Allocation Analysis | Bardan Tamang</title>
+<meta name="description" content="Interactive TGF resource allocation data analysis tool by Bardan Tamang">
+<title>TGF Data Detectives | Bardan Tamang</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:#090908;color:#e9e1cc;font-family:Georgia,"Times New Roman",serif;line-height:1.7}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;background-image:radial-gradient(#d6b35a 1px,transparent 1px);background-size:26px 26px;z-index:-1}
-a{color:inherit;text-decoration:none}
-.container{width:min(900px,92%);margin:auto}
-header{border-bottom:1px solid rgba(205,166,73,.25);padding:20px 0}
-.logo{font-size:1rem;letter-spacing:3px;color:#d7b45a;font-weight:bold}
-main{padding:75px 0}
-.eyebrow{font:700 .72rem Arial,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#9e8650}
-h1{font-size:clamp(2.3rem,6vw,4.4rem);line-height:1.08;margin:15px 0;color:#eee5d1}
-.lead{font-size:1.1rem;color:#b6ad99;max-width:760px;margin-bottom:24px}
-.status{display:inline-block;border:1px solid #8f7949;color:#d7b45a;padding:5px 12px;font:700 .7rem Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin:0 0 35px}
-.panel{background:linear-gradient(145deg,rgba(28,27,23,.94),rgba(13,13,12,.94));border:1px solid rgba(183,148,65,.25);padding:26px;margin:18px 0}
-h2{font-size:1.55rem;color:#d5b45d;margin-bottom:12px}
-p,li{color:#aaa391}
-ul{padding-left:22px}
-li{margin:7px 0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.btn{display:inline-block;padding:11px 20px;border:1px solid #b18d3e;color:#e2c36d;font:700 .72rem Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;margin:18px 8px 0 0}
-.btn:hover{background:#b18d3e;color:#090908}
-footer{padding:25px 0;text-align:center;border-top:1px solid rgba(205,166,73,.18);color:#777263;font:12px Arial,sans-serif;letter-spacing:1px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:48px 0}}
+:root{--bg:#090908;--panel:#171611;--panel2:#201e17;--gold:#d7b45a;--gold2:#a8873d;--ink:#eee5d1;--muted:#aaa391;--line:#554626;--red:#d77b68;--green:#8fb58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:radial-gradient(#d6b35a 1px,transparent 1px);background-size:26px 26px;z-index:-1}a{color:var(--gold)}header{border-bottom:1px solid #594827;padding:17px 0;background:#0c0b09}.wrap{width:min(1200px,94%);margin:auto}.brand{font-weight:bold;letter-spacing:2px;color:var(--gold);text-decoration:none}.hero{padding:36px 0 22px}.eyebrow{font:700 .7rem Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#a58b51}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:8px 0 12px}h2{font-size:1.35rem;color:var(--gold);margin:0 0 12px}h3{font-size:1rem;color:#e4d3a7;margin:0 0 8px}.lead{max-width:850px;color:var(--muted)}.panel{background:linear-gradient(145deg,#1c1b16,#10100e);border:1px solid #4e4024;padding:19px;margin:16px 0;border-radius:5px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{max-width:100%}.btn,button{border:1px solid var(--gold2);background:#17140d;color:#e4c875;padding:9px 14px;font:700 .72rem Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:2px}.btn:hover,button:hover{background:#a8873d;color:#090908}.btn.secondary,button.secondary{border-color:#5c533e;color:#c4bda9;background:#13120f}.btn:disabled,button:disabled{opacity:.4;cursor:not-allowed}.upload{border:1px dashed #8e7135;padding:18px;border-radius:4px;flex:1;min-width:240px}.upload input{color:var(--muted);max-width:100%}.hint,.muted{color:var(--muted);font-size:.88rem}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#100f0c;border:1px solid #4d4027;padding:13px}.stat strong{display:block;font-size:1.65rem;color:var(--gold);font-variant-numeric:tabular-nums}.stat span{font:700 .65rem Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}.tab{border:1px solid #514326;background:#100f0c;color:#bdb39a;padding:10px 13px;cursor:pointer;font:700 .7rem Arial,sans-serif;letter-spacing:1px}.tab.active{background:#b18d3e;color:#090908}.tabpage{display:none}.tabpage.active{display:block}.controls{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.controls input,.controls select,.controls textarea,select,input[type=text],input[type=number]{background:#0d0c0a;border:1px solid #5c4b2b;color:var(--ink);padding:9px;min-width:150px;border-radius:2px}.controls input[type=search]{flex:1;min-width:220px}.tablebox{overflow:auto;max-height:520px;border:1px solid #4a3d25;margin-top:12px}table{border-collapse:collapse;width:100%;font: .82rem Arial,sans-serif;min-width:900px}th,td{padding:9px 10px;border-bottom:1px solid #3a3426;text-align:left;vertical-align:top;max-width:300px;white-space:pre-wrap;overflow-wrap:anywhere}th{position:sticky;top:0;background:#29251a;color:#e3ca81;z-index:1}td{color:#d0c8b6}td[contenteditable=true]{outline:1px dashed #8f7949;cursor:text}tr:hover td{background:#211e16}.pill{display:inline-block;padding:3px 8px;border:1px solid #66542d;color:#ddc47b;font:700 .65rem Arial,sans-serif}.good{color:var(--green)}.warn{color:#e2b46b}.bad{color:var(--red)}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.scrolllist{max-height:320px;overflow:auto}.metric{font-size:1.2rem;color:var(--gold);font-weight:bold}.notice{padding:10px 12px;background:#15130e;border-left:3px solid var(--gold2);color:var(--muted);margin:10px 0}.chart{width:100%;height:260px;background:#0d0c0a;border:1px solid #423820}.chart text{fill:#b9ad91;font:11px Arial}.chart .bar{fill:#b18d3e}.footer{padding:28px 0;color:#777263;text-align:center;border-top:1px solid #3b311d;margin-top:35px;font:12px Arial}.hidden{display:none!important}.small{font-size:.78rem}.inline{display:inline-block}.danger{border-color:#87483d;color:#e7a294}.nowrap{white-space:nowrap}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.hero{padding-top:25px}.panel{padding:14px}.tabs{gap:4px}.tab{padding:8px;font-size:.62rem}}
 </style>
 </head>
 <body>
-<header><div class="container"><a class="logo" href="index.html">← BARDAN TAMANG / PORTFOLIO</a></div></header>
-<main class="container">
-  <div class="eyebrow">Data Analysis Project</div>
-  <h1>TGF Resource Allocation Analysis</h1>
-  <p class="lead">A structured review of resource authorization records, focused on data quality, descriptive statistics, outlier detection, and transparent reporting.</p>
-  <div class="status">In progress · Academic project</div>
-
-  <section class="panel">
-    <h2>Project Brief</h2>
-    <p>The project reviews TGF resource authorizations dated 1 January to 31 December 2075 across all current TGF sites. The goal is to prepare a reliable summary of approved resource allocations and identify records that require follow-up, while preserving the original data extract.</p>
-  </section>
-
-  <section class="panel">
-    <h2>Analysis Workflow</h2>
-    <div class="grid">
-      <div>
-        <h2>01 · Inspect the data</h2>
-        <p>Load the CSV, review its structure, count records, and assign appropriate data types.</p>
-      </div>
-      <div>
-        <h2>02 · Explore records</h2>
-        <p>Support searching, sorting, and filtering while retaining full descriptions and notes.</p>
-      </div>
-      <div>
-        <h2>03 · Check data quality</h2>
-        <p>Identify duplicates, missing values, invalid entries, and conflicting identifiers; document proposed corrections.</p>
-      </div>
-      <div>
-        <h2>04 · Summarize allocations</h2>
-        <p>Calculate descriptive statistics, create charts, and investigate potential outliers using the 1.5×IQR rule.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Deliverables</h2>
-    <ul>
-      <li>Dataset inspection and record overview</li>
-      <li>Search, sort, and filter functionality</li>
-      <li>Data-quality review with documented changes and recalculation</li>
-      <li>Descriptive statistics and visual summaries</li>
-      <li>Outlier review using inclusive quartiles and consistent IQR fences</li>
-      <li>Cleaned CSV export and a change log, with the original extract preserved</li>
-    </ul>
-  </section>
-
-  <section class="panel">
-    <h2>Project Status & Integrity</h2>
-    <p>This page describes the project scope and planned analytical process. Numerical findings and conclusions will be added after the dataset has been checked and analyzed. No allocation totals, anomalies, or data-cleaning outcomes are presented as completed results at this stage.</p>
-    <a class="btn" href="index.html">Back to Portfolio</a>
-  </section>
+<header><div class="wrap"><a class="brand" href="index.html">← BARDAN TAMANG / PORTFOLIO</a></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Interactive Data Analyst Project · T1–T6</div><h1>TGF Data Detectives</h1><p class="lead">Upload your TGF Resource Allocation CSV and use this browser-based workspace to inspect records, search and filter, review data quality, calculate statistics, investigate 1.5×IQR outliers, and export your cleaned file and change log.</p><div class="notice">Your file is processed in this browser. It is not uploaded to GitHub or sent to a server. Keep your original CSV unchanged and export a separate cleaned copy.</div></section>
+<section class="panel">
+<h2>Load your dataset</h2><div class="row"><div class="upload"><label for="file"><strong>Choose CSV file</strong></label><br><input id="file" type="file" accept=".csv,text/csv"><p class="hint">Select Resource_Allocation_Records.csv from your computer.</p></div><div><div id="loadStatus" class="muted">No dataset loaded yet.</div><p class="hint">Expected project period: 1 Jan–31 Dec 2075.</p><button id="resetBtn" class="secondary" disabled>Reset to uploaded original</button></div></div>
+</section>
+<section id="workspace" class="hidden">
+<div class="stats" id="topStats"></div>
+<nav class="tabs" aria-label="Analysis sections">
+<button class="tab active" data-tab="t1">T1 · Inspect</button><button class="tab" data-tab="t2">T2 · Explore</button><button class="tab" data-tab="t3">T3 · Clean</button><button class="tab" data-tab="t4">T4 · Statistics</button><button class="tab" data-tab="t5">T5 · Outliers</button><button class="tab" data-tab="t6">T6 · Export</button>
+</nav>
+<section id="t1" class="tabpage active panel"><h2>T1 — Dataset inspection</h2><p class="muted">Review the structure, inferred types, missing values, and a sample of the uploaded records.</p><div id="schema"></div><h3 style="margin-top:18px">First 10 records</h3><div id="preview" class="tablebox"></div></section>
+<section id="t2" class="tabpage panel"><h2>T2 — Search, sort, and filter</h2><p class="muted">Search across all fields, filter by column values, sort records, and inspect full descriptions and notes.</p><div class="controls"><input id="search" type="search" placeholder="Search all columns..."><select id="filterColumn"><option value="">Filter column…</option></select><select id="filterValue"><option value="">All values</option></select><select id="sortColumn"><option value="">Sort by…</option></select><select id="sortDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select><button id="clearFilters" class="secondary">Clear</button></div><div class="row"><span id="resultCount" class="muted"></span><button id="showAll" class="secondary">Show all columns</button></div><div id="records" class="tablebox"></div><p class="hint">Tip: select Description and Notes as visible columns if you need to read the complete text.</p><div class="controls"><select id="visibleDesc"><option value="Description">Description</option></select><select id="visibleNotes"><option value="Notes">Notes</option></select><button id="focusText">Show Description + Notes</button></div><div id="textDetails"></div></section>
+<section id="t3" class="tabpage panel"><h2>T3 — Data-quality review and corrections</h2><p class="muted">These checks flag records for review. A flagged value is not automatically an error; decide and document a correction only when supported by the source context.</p><div id="qualitySummary"></div><div class="controls"><button id="trimBtn">Trim text whitespace</button><button id="removeExactBtn" class="secondary">Remove exact duplicate rows</button><button id="refreshQuality" class="secondary">Refresh checks</button></div><h3>Review flagged rows</h3><div id="issues" class="tablebox"></div><p class="hint">You can edit cells directly in the record table under T2. Each edit is recorded in the change log. Exact-duplicate removal is logged; repeated IDs with differing details are flagged, not automatically deleted.</p></section>
+<section id="t4" class="tabpage panel"><h2>T4 — Descriptive statistics</h2><p class="muted">Select a numeric field to calculate count, total, mean, median, mode, minimum, maximum, range, and population standard deviation.</p><div class="controls"><select id="statColumn"></select><button id="calculateStats">Calculate</button></div><div id="statistics"></div></section>
+<section id="t5" class="tabpage panel"><h2>T5 — Charts and 1.5×IQR outlier review</h2><p class="muted">Quartiles use inclusive percentile interpolation (PERCENTILE.INC-style). The same lower and upper fences are applied consistently to the selected numeric field.</p><div class="controls"><select id="outlierColumn"></select><button id="calculateOutliers">Analyze outliers</button></div><div id="outlierMetrics"></div><svg id="histogram" class="chart" viewBox="0 0 900 260" role="img" aria-label="Histogram of selected numeric field"></svg><div id="outlierRows" class="tablebox"></div></section>
+<section id="t6" class="tabpage panel"><h2>T6 — Export cleaned dataset and change log</h2><p class="muted">Export a separate cleaned CSV and a transparent log of edits. The originally uploaded data remains unchanged in this workspace unless you explicitly reset it.</p><div id="exportSummary"></div><div class="row"><button id="exportCsv">Download cleaned CSV</button><button id="exportLog" class="secondary">Download change log</button></div><h3 style="margin-top:20px">Change log</h3><div id="logTable" class="tablebox"></div></section>
+</section>
 </main>
-<footer>© 2026 Bardan Tamang · TGF Resource Allocation Analysis</footer>
+<footer class="footer">© 2026 Bardan Tamang · TGF Resource Allocation Analysis · Browser-based academic project</footer>
+<script>
+(function(){
+"use strict";
+var original=[],rows=[],headers=[],changeLog=[],fileName="",currentView=[],pageSize=100;
+var $=function(id){return document.getElementById(id)};
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function parseCSV(text){
+ var out=[],row=[],field="",quoted=false;
+ for(var i=0;i<text.length;i++){
+  var c=text[i],n=text[i+1];
+  if(quoted){if(c=='"'&&n=='"'){field+='"';i++}else if(c=='"'){quoted=false}else{field+=c}}
+  else if(c=='"'){quoted=true}
+  else if(c==","){row.push(field);field=""}
+  else if(c=="\n"){row.push(field);if(row.some(function(x){return x!==""}))out.push(row);row=[];field=""}
+  else if(c!=="\r"){field+=c}
+ }
+ row.push(field);if(row.some(function(x){return x!==""}))out.push(row);
+ if(!out.length)return {headers:[],rows:[]};
+ var hs=out.shift().map(function(x,i){return x.trim()||("Column_"+(i+1))});
+ return {headers:hs,rows:out.map(function(a){var o={};hs.forEach(function(h,i){o[h]=a[i]===undefined?"":a[i]});return o})};
+}
+function log(action,row,field,oldValue,newValue,reason){changeLog.push({timestamp:new Date().toISOString(),action:action,row:row==null?"":row,field:field||"",oldValue:oldValue==null?"":oldValue,newValue:newValue==null?"":newValue,reason:reason||""})}
+function isBlank(v){return v==null||String(v).trim()===""}
+function numericValues(col){return rows.map(function(r){var s=String(r[col]??"").trim();if(!s)return NaN;var n=Number(s.replace(/,/g,""));return Number.isFinite(n)?n:NaN}).filter(Number.isFinite)}
+function guessType(col){
+ var vals=rows.map(function(r){return String(r[col]??"").trim()}).filter(Boolean);if(!vals.length)return "Text (all values blank)";
+ if(/date/i.test(col)||vals.every(function(v){return /^\d{4}-\d{1,2}-\d{1,2}$/.test(v)||/^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$/.test(v)}))return "Date";
+ if(/amount|cost|price|quantity|total|rate/i.test(col)||vals.every(function(v){return /^-?[\d,]+(\.\d+)?$/.test(v)}))return "Number";
+ return "Text";
+}
+function download(name,content,type){var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+function toCSV(data,cols){function q(v){var s=String(v==null?"":v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}return [cols.map(q).join(",")].concat(data.map(function(r){return cols.map(function(c){return q(r[c])}).join(",")})).join("\r\n")}
+function table(data,cols,editable){if(!data.length)return '<p class="muted" style="padding:12px">No matching records.</p>';var html="<table><thead><tr>"+cols.map(function(c){return "<th>"+esc(c)+"</th>"}).join("")+"</tr></thead><tbody>";data.forEach(function(r){var idx=rows.indexOf(r);html+="<tr>"+cols.map(function(c){return '<td '+(editable?'contenteditable="true" data-row="'+idx+'" data-field="'+esc(c)+'"':'')+' title="'+esc(r[c])+'">'+esc(r[c])+"</td>"}).join("")+"</tr>"});return html+"</tbody></table>"}
+function refreshTop(){var miss=0;rows.forEach(function(r){headers.forEach(function(h){if(isBlank(r[h]))miss++})});$("topStats").innerHTML=[["RECORDS",rows.length],["COLUMNS",headers.length],["BLANK CELLS",miss],["CHANGES",changeLog.length]].map(function(x){return '<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>'}).join("")}
+function renderT1(){var schema=headers.map(function(h){var m=rows.filter(function(r){return isBlank(r[h])}).length;return {Column:h,Type:guessType(h),Missing:m,NonMissing:rows.length-m}});$("schema").innerHTML=table(schema,["Column","Type","Missing","NonMissing"],false);$("preview").innerHTML=table(rows.slice(0,10),headers.slice(0,8),false)}
+function fillSelect(id,opts,placeholder){var el=$(id),old=el.value;el.innerHTML="";if(placeholder){var op=document.createElement("option");op.value="";op.textContent=placeholder;el.appendChild(op)}opts.forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o)});if(opts.indexOf(old)>=0)el.value=old}
+function setupSelects(){
+ fillSelect("filterColumn",headers,"Filter column…");fillSelect("sortColumn",headers,"Sort by…");fillSelect("statColumn",headers.filter(function(h){return numericValues(h).length>0}),"Choose numeric field");fillSelect("outlierColumn",headers.filter(function(h){return numericValues(h).length>0}),"Choose numeric field");
+ fillSelect("visibleDesc",headers,"Description field");fillSelect("visibleNotes",headers,"Notes field");
+ updateFilterValues();
+}
+function updateFilterValues(){var col=$("filterColumn").value;if(!col){fillSelect("filterValue",[],"All values");return}var vals=Array.from(new Set(rows.map(function(r){return String(r[col]??"")}))).sort();fillSelect("filterValue",vals,"All values")}
+function renderT2(){
+ var q=$("search").value.toLowerCase(),fc=$("filterColumn").value,fv=$("filterValue").value,sc=$("sortColumn").value,dir=$("sortDirection").value;
+ var data=rows.filter(function(r){var match=!q||headers.some(function(h){return String(r[h]??"").toLowerCase().indexOf(q)>=0});var fm=!fc||!fv||String(r[fc]??"")===fv;return match&&fm});
+ if(sc)data.sort(function(a,b){var x=String(a[sc]??""),y=String(b[sc]??""),nx=Number(x.replace(/,/g,"")),ny=Number(y.replace(/,/g,""));var cmp=x!==""&&y!==""&&Number.isFinite(nx)&&Number.isFinite(ny)?nx-ny:x.localeCompare(y,undefined,{numeric:true,sensitivity:"base"});return dir==="desc"?-cmp:cmp});
+ currentView=data;$("resultCount").textContent="Showing "+data.length+" matching records · first "+Math.min(data.length,pageSize)+" displayed";
+ $("records").innerHTML=table(data.slice(0,pageSize),headers,true);
+ $("records").querySelectorAll("td[contenteditable=true]").forEach(function(td){td.addEventListener("blur",function(){var i=Number(td.dataset.row),f=td.dataset.field,old=rows[i][f],val=td.textContent;if(old!==val){rows[i][f]=val;log("Cell edited",i+1,f,old,val,"Manual review in T2");refreshAll(false)}})});
+}
+function showTextDetails(){var a=$("visibleDesc").value,b=$("visibleNotes").value;var data=currentView.slice(0,100);$("textDetails").innerHTML=table(data,Array.from(new Set([a,b])),false)}
+function median(a){var n=a.length;if(!n)return NaN;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2}
+function mode(a){if(!a.length)return "N/A";var counts=new Map();a.forEach(function(x){counts.set(x,(counts.get(x)||0)+1)});var max=Math.max.apply(null,Array.from(counts.values()));return Array.from(counts.entries()).filter(function(x){return x[1]===max}).map(function(x){return x[0]}).join(", ")}
+function statsHTML(col){var a=numericValues(col).sort(function(x,y){return x-y});if(!a.length)return '<p class="muted">No numeric values available for this field.</p>';var sum=a.reduce(function(x,y){return x+y},0),mean=sum/a.length,med=median(a),variance=a.reduce(function(s,x){return s+Math.pow(x-mean,2)},0)/a.length;var items=[["Count",a.length],["Total",sum],["Mean",mean],["Median",med],["Mode",mode(a)],["Minimum",a[0]],["Maximum",a[a.length-1]],["Range",a[a.length-1]-a[0]],["Population SD",Math.sqrt(variance)]];return '<div class="stats">'+items.map(function(x){return '<div class="stat"><strong style="font-size:1.1rem">'+esc(typeof x[1]==="number"?Number(x[1].toFixed(4)):x[1])+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div><p class="hint">Numeric values used: '+a.length+' · Blank or non-numeric values excluded.</p>'}
+function percentileInc(sorted,p){if(!sorted.length)return NaN;var pos=(sorted.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo)}
+function outlierAnalysis(col){var a=numericValues(col).sort(function(x,y){return x-y});if(a.length<4){$("outlierMetrics").innerHTML='<p class="muted">At least four numeric observations are recommended for quartile analysis.</p>';return}
+ var q1=percentileInc(a,.25),q2=percentileInc(a,.5),q3=percentileInc(a,.75),iqr=q3-q1,lf=q1-1.5*iqr,uf=q3+1.5*iqr;var found=rows.map(function(r,i){var v=Number(String(r[col]??"").replace(/,/g,""));return {row:r,index:i,value:v}}).filter(function(x){return Number.isFinite(x.value)&&(x.value<lf||x.value>uf)});
+ $("outlierMetrics").innerHTML='<div class="stats">'+[["Q1",q1],["Median",q2],["Q3",q3],["IQR",iqr],["Lower fence",lf],["Upper fence",uf],["Outlier count",found.length],["Numeric n",a.length]].map(function(x){return '<div class="stat"><strong style="font-size:1.1rem">'+Number(x[1].toFixed(4))+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div><p class="hint">Inclusive quartiles: linear interpolation at (n−1)×p. Outlier rule: value below Q1−1.5×IQR or above Q3+1.5×IQR.</p>';
+ $("outlierRows").innerHTML=table(found.map(function(x){var o={Row:x.index+1};o[col]=x.value;headers.filter(function(h){return h!=="Description"&&h!=="Notes"}).slice(0,4).forEach(function(h){o[h]=x.row[h]});return o}),["Row",col].concat(headers.filter(function(h){return h!=="Description"&&h!=="Notes"}).slice(0,4)),false);
+ drawHistogram(a,lf,uf)
+}
+function drawHistogram(a,lf,uf){var svg=$("histogram");if(!a.length){svg.innerHTML="";return}var min=a[0],max=a[a.length-1],bins= Math.min(18,Math.max(5,Math.ceil(Math.sqrt(a.length)))),counts=new Array(bins).fill(0),span=max-min||1;a.forEach(function(v){var i=Math.min(bins-1,Math.floor((v-min)/span*bins));counts[i]++});var maxC=Math.max.apply(null,counts),w=840/bins;var s='<line x1="40" y1="220" x2="875" y2="220" stroke="#76613a"/>';counts.forEach(function(c,i){var h=c/maxC*175,x=45+i*w;s+='<rect class="bar" x="'+(x+2)+'" y="'+(215-h)+'" width="'+(w-5)+'" height="'+h+'"><title>'+c+' records</title></rect>'});s+='<text x="42" y="245">'+esc(min.toFixed(2))+'</text><text x="820" y="245">'+esc(max.toFixed(2))+'</text><text x="45" y="18">Frequency</text>';svg.innerHTML=s}
+function qualityChecks(){
+ var exact=new Map(),ids=new Map(),missing=0,invalidDates=[],invalidNums=[],dupRows=[],conflicts=[];
+ rows.forEach(function(r,i){headers.forEach(function(h){if(isBlank(r[h]))missing++});var key=headers.map(function(h){return String(r[h]??"")}).join("\u001f");if(exact.has(key))dupRows.push(i);else exact.set(key,i);
+ var id=r.TransactionID;if(!isBlank(id)){if(!ids.has(id))ids.set(id,[]);ids.get(id).push(i)}
+ if(r.Date&&!isBlank(r.Date)&&isNaN(Date.parse(r.Date)))invalidDates.push(i);
+ ["Amount","RequestedAmount"].forEach(function(c){if(headers.indexOf(c)>=0&&!isBlank(r[c])&&!Number.isFinite(Number(String(r[c]).replace(/,/g,""))))invalidNums.push({i:i,c:c})})
+ });
+ ids.forEach(function(list,id){if(list.length>1){var signatures=list.map(function(i){return headers.filter(function(h){return h!=="TransactionID"}).map(function(h){return String(rows[i][h]??"")}).join("\u001f")});if(new Set(signatures).size>1)conflicts.push({id:id,rows:list.map(function(i){return i+1}).join(", ")})}});
+ var idMissing=headers.indexOf("TransactionID")>=0?rows.filter(function(r){return isBlank(r.TransactionID)}).length:0;
+ $("qualitySummary").innerHTML='<div class="stats">'+[["Blank cells",missing],["Exact duplicate rows",dupRows.length],["Repeated TransactionIDs",Array.from(ids.values()).filter(function(x){return x.length>1}).length],["Conflicting IDs",conflicts.length],["Invalid dates",invalidDates.length],["Non-numeric amounts",invalidNums.length],["Missing TransactionID",idMissing],["Repeated ID groups",conflicts.length]].map(function(x){return '<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div>';
+ var issueData=[];conflicts.forEach(function(x){issueData.push({Issue:"Conflicting TransactionID",Detail:x.id,Rows:x.rows})});dupRows.forEach(function(i){issueData.push({Issue:"Exact duplicate row",Detail:"Duplicate of an earlier identical record",Rows:String(i+1)})});invalidDates.forEach(function(i){issueData.push({Issue:"Invalid date",Detail:rows[i].Date,Rows:String(i+1)})});invalidNums.forEach(function(x){issueData.push({Issue:"Non-numeric "+x.c,Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
+ $("issues").innerHTML=table(issueData,["Issue","Detail","Rows"],false)
+}
+function refreshExport(){$("exportSummary").innerHTML='<p class="notice">Current working copy: <strong>'+rows.length+'</strong> records · Logged changes: <strong>'+changeLog.length+'</strong> · Original uploaded records: <strong>'+original.length+'</strong>. Export creates a new file and does not overwrite your source CSV.</p>';$("logTable").innerHTML=table(changeLog.slice().reverse(),["timestamp","action","row","field","oldValue","newValue","reason"],false)}
+function refreshAll(rebuildT2){refreshTop();renderT1();qualityChecks();if(rebuildT2!==false)renderT2();refreshExport()}
+function activateTab(id){document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b.dataset.tab===id)});document.querySelectorAll(".tabpage").forEach(function(p){p.classList.toggle("active",p.id===id)})}
+document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){activateTab(b.dataset.tab)})});
+$("file").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;fileName=f.name;var reader=new FileReader();reader.onload=function(){try{var parsed=parseCSV(reader.result);if(!parsed.headers.length)throw new Error("No header row found.");headers=parsed.headers;original=parsed.rows.map(function(r){return Object.assign({},r)});rows=parsed.rows.map(function(r){return Object.assign({},r)});changeLog=[];$("workspace").classList.remove("hidden");$("loadStatus").innerHTML='<span class="good">Loaded:</span> '+esc(f.name)+' · '+rows.length+' records · '+headers.length+' columns';$("resetBtn").disabled=false;setupSelects();refreshAll();activateTab("t1")}catch(err){$("loadStatus").innerHTML='<span class="bad">Could not read CSV:</span> '+esc(err.message)}};reader.readAsText(f)});
+$("resetBtn").addEventListener("click",function(){rows=original.map(function(r){return Object.assign({},r)});changeLog=[];refreshAll();$("loadStatus").textContent="Working copy reset to the originally uploaded CSV."});
+$("search").addEventListener("input",renderT2);$("filterColumn").addEventListener("change",function(){updateFilterValues();renderT2()});$("filterValue").addEventListener("change",renderT2);$("sortColumn").addEventListener("change",renderT2);$("sortDirection").addEventListener("change",renderT2);$("clearFilters").addEventListener("click",function(){$("search").value="";$("filterColumn").value="";updateFilterValues();$("sortColumn").value="";renderT2()});$("showAll").addEventListener("click",function(){$("search").value="";$("filterColumn").value="";$("sortColumn").value="";renderT2()});$("focusText").addEventListener("click",showTextDetails);
+$("calculateStats").addEventListener("click",function(){var c=$("statColumn").value;$("statistics").innerHTML=c?'<h3>'+esc(c)+'</h3>'+statsHTML(c):'<p class="muted">Choose a numeric column first.</p>'});
+$("calculateOutliers").addEventListener("click",function(){var c=$("outlierColumn").value;if(c)outlierAnalysis(c)});
+$("trimBtn").addEventListener("click",function(){var count=0;rows.forEach(function(r,i){headers.forEach(function(h){if(typeof r[h]==="string"&&r[h]!==r[h].trim()){var old=r[h],v=old.trim();r[h]=v;log("Trim whitespace",i+1,h,old,v,"Removed leading/trailing whitespace");count++}})});refreshAll();$("qualitySummary").insertAdjacentHTML("beforeend",'<p class="good">Trimmed '+count+' text cells. Review the change log.</p>')});
+$("removeExactBtn").addEventListener("click",function(){var seen=new Set(),kept=[],removed=0;rows.forEach(function(r,i){var key=headers.map(function(h){return String(r[h]??"")}).join("\u001f");if(seen.has(key)){removed++;log("Removed exact duplicate",i+1,"","Identical row","Removed","Exact match to an earlier row")}else{seen.add(key);kept.push(r)}});rows=kept;refreshAll();$("qualitySummary").insertAdjacentHTML("beforeend",'<p class="good">Removed '+removed+' exact duplicate rows. Confirm the change log before exporting.</p>')});
+$("refreshQuality").addEventListener("click",function(){qualityChecks()});
+$("exportCsv").addEventListener("click",function(){download("TGF_cleaned_"+fileName,toCSV(rows,headers),"text/csv;charset=utf-8")});
+$("exportLog").addEventListener("click",function(){var cols=["timestamp","action","row","field","oldValue","newValue","reason"];download("TGF_change_log.csv",toCSV(changeLog,cols),"text/csv;charset=utf-8")});
+})();
+</script>
 </body>
 </html>
