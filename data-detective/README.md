@@ -8,6 +8,7 @@
 
 - [Google Drive project folder](https://drive.google.com/drive/folders/1E7k_uIBdw2sGuROZoWoKdrvDEeXOY62s?usp=drive_link)
 - [Open the existing TGF Resource Analysis tool](../tgf-resource-analysis.html)
+- [Open Assignment 3 project guide](assignment-3/README.md)
 - [Open the live GitHub Pages portfolio](https://gutss12340-hue.github.io/da/)
 - [Open this GitHub project folder](https://github.com/gutss12340-hue/da/tree/main/data-detective)
 - [Gradeviewer / Data Detectives terminal](https://josuedean.github.io/ibm/gradeviewer/)
