@@ -126,7 +126,8 @@ function qualityChecks(){
     else if(c==="Amount"&&n<0)negativeAmounts.push({i:i,c:c});
    }
   });
-  if(headers.indexOf("ApprovalStatus")>=0&&!isBlank(r.ApprovalStatus)&&["Approved","Pending","Rejected"].indexOf(String(r.ApprovalStatus).trim())<0)unknownStatuses.push(i);\n  if(headers.indexOf("Agency")>=0&&!isBlank(r.Agency)&&String(r.Agency).trim()!=="TGF")unexpectedAgencies.push(i);
+  if(headers.indexOf("ApprovalStatus")>=0&&!isBlank(r.ApprovalStatus)&&["Approved","Pending","Rejected"].indexOf(String(r.ApprovalStatus).trim())<0)unknownStatuses.push(i);
+  if(headers.indexOf("Agency")>=0&&!isBlank(r.Agency)&&String(r.Agency).trim()!=="TGF")unexpectedAgencies.push(i);
  });
  ids.forEach(function(list,id){
   if(list.length>1){
@@ -144,7 +145,8 @@ function qualityChecks(){
  invalidNums.forEach(function(x){issueData.push({Issue:"Non-numeric "+x.c,Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
  negativeAmounts.forEach(function(x){issueData.push({Issue:"Negative Amount — review",Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
  outsidePeriod.forEach(function(i){issueData.push({Issue:"Date outside 2075",Detail:rows[i].Date,Rows:String(i+1)})});
- unknownStatuses.forEach(function(i){issueData.push({Issue:"Unrecognised ApprovalStatus",Detail:rows[i].ApprovalStatus,Rows:String(i+1)})});\n unexpectedAgencies.forEach(function(i){issueData.push({Issue:"Agency differs from TGF scope",Detail:rows[i].Agency,Rows:String(i+1)})});
+ unknownStatuses.forEach(function(i){issueData.push({Issue:"Unrecognised ApprovalStatus",Detail:rows[i].ApprovalStatus,Rows:String(i+1)})});
+ unexpectedAgencies.forEach(function(i){issueData.push({Issue:"Agency differs from TGF scope",Detail:rows[i].Agency,Rows:String(i+1)})});
  $("issues").innerHTML=table(issueData,["Issue","Detail","Rows"],false);
 }
 function refreshExport(){$("exportSummary").innerHTML='<p class="notice">Current working copy: <strong>'+rows.length+'</strong> records · Logged changes: <strong>'+changeLog.length+'</strong> · Original uploaded records: <strong>'+original.length+'</strong>. Export creates a new file and does not overwrite your source CSV.</p>';$("logTable").innerHTML=table(changeLog.slice().reverse(),["timestamp","action","row","field","oldValue","newValue","reason"],false)}
