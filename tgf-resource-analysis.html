@@ -108,7 +108,7 @@ function outlierAnalysis(col){
 }
 function drawHistogram(a,lf,uf){var svg=$("histogram");if(!a.length){svg.innerHTML="";return}var min=a[0],max=a[a.length-1],bins= Math.min(18,Math.max(5,Math.ceil(Math.sqrt(a.length)))),counts=new Array(bins).fill(0),span=max-min||1;a.forEach(function(v){var i=Math.min(bins-1,Math.floor((v-min)/span*bins));counts[i]++});var maxC=Math.max.apply(null,counts),w=840/bins;var s='<line x1="40" y1="220" x2="875" y2="220" stroke="#76613a"/>';counts.forEach(function(c,i){var h=c/maxC*175,x=45+i*w;s+='<rect class="bar" x="'+(x+2)+'" y="'+(215-h)+'" width="'+(w-5)+'" height="'+h+'"><title>'+c+' records</title></rect>'});s+='<text x="42" y="245">'+esc(min.toFixed(2))+'</text><text x="820" y="245">'+esc(max.toFixed(2))+'</text><text x="45" y="18">Frequency</text>';svg.innerHTML=s}
 function qualityChecks(){
- var exact=new Map(),ids=new Map(),missing=0,invalidDates=[],invalidNums=[],negativeAmounts=[],outsidePeriod=[],unknownStatuses=[],dupRows=[],conflicts=[];
+ var exact=new Map(),ids=new Map(),missing=0,invalidDates=[],invalidNums=[],negativeAmounts=[],outsidePeriod=[],unknownStatuses=[],unexpectedAgencies=[],dupRows=[],conflicts=[];
  rows.forEach(function(r,i){
   headers.forEach(function(h){if(isBlank(r[h]))missing++});
   var key=headers.map(function(h){return String(r[h]??"")}).join("\u001f");
@@ -126,7 +126,7 @@ function qualityChecks(){
     else if(c==="Amount"&&n<0)negativeAmounts.push({i:i,c:c});
    }
   });
-  if(headers.indexOf("ApprovalStatus")>=0&&!isBlank(r.ApprovalStatus)&&["Approved","Pending","Rejected"].indexOf(String(r.ApprovalStatus).trim())<0)unknownStatuses.push(i);
+  if(headers.indexOf("ApprovalStatus")>=0&&!isBlank(r.ApprovalStatus)&&["Approved","Pending","Rejected"].indexOf(String(r.ApprovalStatus).trim())<0)unknownStatuses.push(i);\n  if(headers.indexOf("Agency")>=0&&!isBlank(r.Agency)&&String(r.Agency).trim()!=="TGF")unexpectedAgencies.push(i);
  });
  ids.forEach(function(list,id){
   if(list.length>1){
@@ -135,7 +135,7 @@ function qualityChecks(){
   }
  });
  var idMissing=headers.indexOf("TransactionID")>=0?rows.filter(function(r){return isBlank(r.TransactionID)}).length:0;
- var metrics=[["Blank cells",missing],["Exact duplicate rows",dupRows.length],["Repeated TransactionIDs",Array.from(ids.values()).filter(function(x){return x.length>1}).length],["Conflicting IDs",conflicts.length],["Invalid dates",invalidDates.length],["Outside 2075",outsidePeriod.length],["Non-numeric amounts",invalidNums.length],["Negative Amount values",negativeAmounts.length],["Unknown approval statuses",unknownStatuses.length],["Missing TransactionID",idMissing]];
+ var metrics=[["Blank cells",missing],["Exact duplicate rows",dupRows.length],["Repeated TransactionIDs",Array.from(ids.values()).filter(function(x){return x.length>1}).length],["Conflicting IDs",conflicts.length],["Invalid dates",invalidDates.length],["Outside 2075",outsidePeriod.length],["Non-numeric amounts",invalidNums.length],["Negative Amount values",negativeAmounts.length],["Unknown approval statuses",unknownStatuses.length],["Agency not TGF",unexpectedAgencies.length],["Missing TransactionID",idMissing]];
  $("qualitySummary").innerHTML='<div class="stats">'+metrics.map(function(x){return '<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div><p class="hint">Project-specific checks: review period 2075, Agency should be TGF, and ApprovalStatus values are expected to be Approved, Pending or Rejected. Negative Amounts are flagged for investigation, not automatically changed.</p>';
  var issueData=[];
  conflicts.forEach(function(x){issueData.push({Issue:"Conflicting TransactionID",Detail:x.id,Rows:x.rows})});
@@ -144,7 +144,7 @@ function qualityChecks(){
  invalidNums.forEach(function(x){issueData.push({Issue:"Non-numeric "+x.c,Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
  negativeAmounts.forEach(function(x){issueData.push({Issue:"Negative Amount — review",Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
  outsidePeriod.forEach(function(i){issueData.push({Issue:"Date outside 2075",Detail:rows[i].Date,Rows:String(i+1)})});
- unknownStatuses.forEach(function(i){issueData.push({Issue:"Unrecognised ApprovalStatus",Detail:rows[i].ApprovalStatus,Rows:String(i+1)})});
+ unknownStatuses.forEach(function(i){issueData.push({Issue:"Unrecognised ApprovalStatus",Detail:rows[i].ApprovalStatus,Rows:String(i+1)})});\n unexpectedAgencies.forEach(function(i){issueData.push({Issue:"Agency differs from TGF scope",Detail:rows[i].Agency,Rows:String(i+1)})});
  $("issues").innerHTML=table(issueData,["Issue","Detail","Rows"],false);
 }
 function refreshExport(){$("exportSummary").innerHTML='<p class="notice">Current working copy: <strong>'+rows.length+'</strong> records · Logged changes: <strong>'+changeLog.length+'</strong> · Original uploaded records: <strong>'+original.length+'</strong>. Export creates a new file and does not overwrite your source CSV.</p>';$("logTable").innerHTML=table(changeLog.slice().reverse(),["timestamp","action","row","field","oldValue","newValue","reason"],false)}
