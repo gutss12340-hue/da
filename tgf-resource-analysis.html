@@ -25,7 +25,7 @@
 </nav>
 <section id="t1" class="tabpage active panel"><h2>T1 — Dataset inspection</h2><p class="muted">Review the structure, inferred types, missing values, and a sample of the uploaded records.</p><div id="schema"></div><h3 style="margin-top:18px">First 10 records</h3><div id="preview" class="tablebox"></div></section>
 <section id="t2" class="tabpage panel"><h2>T2 — Search, sort, and filter</h2><p class="muted">Search across all fields, filter by column values, sort records, and inspect full descriptions and notes.</p><div class="controls"><input id="search" type="search" placeholder="Search all columns..."><select id="filterColumn"><option value="">Filter column…</option></select><select id="filterValue"><option value="">All values</option></select><select id="sortColumn"><option value="">Sort by…</option></select><select id="sortDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select><button id="clearFilters" class="secondary">Clear</button></div><div class="row"><span id="resultCount" class="muted"></span><button id="showAll" class="secondary">Show all columns</button></div><div id="records" class="tablebox"></div><p class="hint">Tip: select Description and Notes as visible columns if you need to read the complete text.</p><div class="controls"><select id="visibleDesc"><option value="Description">Description</option></select><select id="visibleNotes"><option value="Notes">Notes</option></select><button id="focusText">Show Description + Notes</button></div><div id="textDetails"></div></section>
-<section id="t3" class="tabpage panel"><h2>T3 — Data-quality review and corrections</h2><p class="muted">These checks flag records for review. A flagged value is not automatically an error; decide and document a correction only when supported by the source context.</p><div id="qualitySummary"></div><div class="controls"><button id="trimBtn">Trim text whitespace</button><button id="removeExactBtn" class="secondary">Remove exact duplicate rows</button><button id="refreshQuality" class="secondary">Refresh checks</button></div><h3>Review flagged rows</h3><div id="issues" class="tablebox"></div><p class="hint">You can edit cells directly in the record table under T2. Each edit is recorded in the change log. Exact-duplicate removal is logged; repeated IDs with differing details are flagged, not automatically deleted.</p></section>
+<section id="t3" class="tabpage panel"><h2>T3 — Data-quality review and corrections</h2><p class="muted">These checks flag records for review. A flagged value is not automatically an error; decide and document a correction only when supported by the source context.</p><div id="qualitySummary"></div><div class="controls"><button id="previewTrimBtn">Preview whitespace cleanup</button><button id="applyPreviewBtn" class="secondary" disabled>Apply preview</button><button id="removeExactBtn" class="secondary">Remove exact duplicate rows</button><button id="refreshQuality" class="secondary">Refresh checks</button></div><div id="correctionPreview" class="notice">No correction preview prepared. Manual cell edits in T2 are applied immediately and recorded.</div><h3>Review flagged rows</h3><div id="issues" class="tablebox"></div><p class="hint">You can edit cells directly in the record table under T2. Each edit is recorded in the change log. Exact-duplicate removal is logged; repeated IDs with differing details are flagged, not automatically deleted.</p></section>
 <section id="t4" class="tabpage panel"><h2>T4 — Descriptive statistics</h2><p class="muted">Select a numeric field to calculate count, total, mean, median, mode, minimum, maximum, range, and population standard deviation.</p><div class="controls"><select id="statColumn"></select><button id="calculateStats">Calculate</button></div><div id="statistics"></div></section>
 <section id="t5" class="tabpage panel"><h2>T5 — Charts and 1.5×IQR outlier review</h2><p class="muted">Quartiles use inclusive percentile interpolation (PERCENTILE.INC-style). The same lower and upper fences are applied consistently to the selected numeric field.</p><div class="controls"><select id="outlierColumn"></select><button id="calculateOutliers">Analyze outliers</button></div><div id="outlierMetrics"></div><svg id="histogram" class="chart" viewBox="0 0 900 260" role="img" aria-label="Histogram of selected numeric field"></svg><div id="outlierRows" class="tablebox"></div></section>
 <section id="t6" class="tabpage panel"><h2>T6 — Export cleaned dataset and change log</h2><p class="muted">Export a separate cleaned CSV and a transparent log of edits. The originally uploaded data remains unchanged in this workspace unless you explicitly reset it.</p><div id="exportSummary"></div><div class="row"><button id="exportCsv">Download cleaned CSV</button><button id="exportLog" class="secondary">Download change log</button></div><h3 style="margin-top:20px">Change log</h3><div id="logTable" class="tablebox"></div></section>
@@ -35,7 +35,7 @@
 <script>
 (function(){
 "use strict";
-var original=[],rows=[],headers=[],changeLog=[],fileName="",currentView=[],pageSize=100;
+var original=[],rows=[],headers=[],changeLog=[],fileName="",currentView=[],pageSize=100,pendingChanges=[];
 var $=function(id){return document.getElementById(id)};
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function parseCSV(text){
@@ -87,25 +87,65 @@ function median(a){var n=a.length;if(!n)return NaN;return n%2?a[(n-1)/2]:(a[n/2-
 function mode(a){if(!a.length)return "N/A";var counts=new Map();a.forEach(function(x){counts.set(x,(counts.get(x)||0)+1)});var max=Math.max.apply(null,Array.from(counts.values()));if(max<2)return "No repeated mode";return Array.from(counts.entries()).filter(function(x){return x[1]===max}).map(function(x){return x[0]}).join(", ")}
 function statsHTML(col){var a=numericValues(col).sort(function(x,y){return x-y});if(!a.length)return '<p class="muted">No numeric values available for this field.</p>';var sum=a.reduce(function(x,y){return x+y},0),mean=sum/a.length,med=median(a),variance=a.reduce(function(s,x){return s+Math.pow(x-mean,2)},0)/a.length;var items=[["Count",a.length],["Total",sum],["Mean",mean],["Median",med],["Mode",mode(a)],["Minimum",a[0]],["Maximum",a[a.length-1]],["Range",a[a.length-1]-a[0]],["Population SD",Math.sqrt(variance)]];return '<div class="stats">'+items.map(function(x){return '<div class="stat"><strong style="font-size:1.1rem">'+esc(typeof x[1]==="number"?Number(x[1].toFixed(4)):x[1])+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div><p class="hint">Numeric values used: '+a.length+' · Blank or non-numeric values excluded.</p>'}
 function percentileInc(sorted,p){if(!sorted.length)return NaN;var pos=(sorted.length-1)*p,lo=Math.floor(pos),hi=Math.ceil(pos);return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo)}
-function outlierAnalysis(col){var a=numericValues(col).sort(function(x,y){return x-y});if(a.length<4){$("outlierMetrics").innerHTML='<p class="muted">At least four numeric observations are recommended for quartile analysis.</p>';return}
- var q1=percentileInc(a,.25),q2=percentileInc(a,.5),q3=percentileInc(a,.75),iqr=q3-q1,lf=q1-1.5*iqr,uf=q3+1.5*iqr;var found=rows.map(function(r,i){var v=Number(String(r[col]??"").replace(/,/g,""));return {row:r,index:i,value:v}}).filter(function(x){return Number.isFinite(x.value)&&(x.value<lf||x.value>uf)});
+function summaryFor(a){
+ a=a.slice().sort(function(x,y){return x-y});if(!a.length)return {};
+ var sum=a.reduce(function(x,y){return x+y},0),mean=sum/a.length;
+ var variance=a.reduce(function(s,x){return s+Math.pow(x-mean,2)},0)/a.length;
+ return {Count:a.length,Total:sum,Mean:mean,Median:median(a),Mode:mode(a),Minimum:a[0],Maximum:a[a.length-1],Range:a[a.length-1]-a[0],PopulationSD:Math.sqrt(variance)};
+}
+function outlierAnalysis(col){
+ var a=numericValues(col).sort(function(x,y){return x-y});
+ if(a.length<4){$("outlierMetrics").innerHTML='<p class="muted">At least four numeric observations are recommended for quartile analysis.</p>';return}
+ var q1=percentileInc(a,.25),q2=percentileInc(a,.5),q3=percentileInc(a,.75),iqr=q3-q1,lf=q1-1.5*iqr,uf=q3+1.5*iqr;
+ var found=rows.map(function(r,i){var v=Number(String(r[col]??"").replace(/,/g,""));return {row:r,index:i,value:v}}).filter(function(x){return Number.isFinite(x.value)&&(x.value<lf||x.value>uf)});
  $("outlierMetrics").innerHTML='<div class="stats">'+[["Q1",q1],["Median",q2],["Q3",q3],["IQR",iqr],["Lower fence",lf],["Upper fence",uf],["Outlier count",found.length],["Numeric n",a.length]].map(function(x){return '<div class="stat"><strong style="font-size:1.1rem">'+Number(x[1].toFixed(4))+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div><p class="hint">Inclusive quartiles: linear interpolation at (n−1)×p. Outlier rule: value below Q1−1.5×IQR or above Q3+1.5×IQR.</p>';
  $("outlierRows").innerHTML=table(found.map(function(x){var o={Row:x.index+1};o[col]=x.value;headers.filter(function(h){return h!=="Description"&&h!=="Notes"}).slice(0,4).forEach(function(h){o[h]=x.row[h]});return o}),["Row",col].concat(headers.filter(function(h){return h!=="Description"&&h!=="Notes"}).slice(0,4)),false);
- drawHistogram(a,lf,uf)
+ drawHistogram(a,lf,uf);
+ var kept=a.filter(function(v){return v>=lf&&v<=uf}),before=summaryFor(a),after=summaryFor(kept),keys=["Count","Total","Mean","Median","Mode","Minimum","Maximum","Range","PopulationSD"];
+ var compare='<h3 style="margin-top:18px">With vs. without outliers</h3><p class="hint">Both summaries use the same fences calculated from the full dataset above. Outliers are excluded only from the second summary.</p><div class="tablebox"><table><thead><tr><th>Measure</th><th>All numeric records</th><th>Within original fences</th></tr></thead><tbody>';
+ keys.forEach(function(k){var label=k==="PopulationSD"?"Population SD":k;var fmt=function(v){return typeof v==="number"?Number(v.toFixed(4)):v};compare+='<tr><td>'+label+'</td><td>'+esc(fmt(before[k]))+'</td><td>'+esc(fmt(after[k]))+'</td></tr>'});
+ compare+='</tbody></table></div>'; $("outlierMetrics").insertAdjacentHTML("beforeend",compare);
 }
 function drawHistogram(a,lf,uf){var svg=$("histogram");if(!a.length){svg.innerHTML="";return}var min=a[0],max=a[a.length-1],bins= Math.min(18,Math.max(5,Math.ceil(Math.sqrt(a.length)))),counts=new Array(bins).fill(0),span=max-min||1;a.forEach(function(v){var i=Math.min(bins-1,Math.floor((v-min)/span*bins));counts[i]++});var maxC=Math.max.apply(null,counts),w=840/bins;var s='<line x1="40" y1="220" x2="875" y2="220" stroke="#76613a"/>';counts.forEach(function(c,i){var h=c/maxC*175,x=45+i*w;s+='<rect class="bar" x="'+(x+2)+'" y="'+(215-h)+'" width="'+(w-5)+'" height="'+h+'"><title>'+c+' records</title></rect>'});s+='<text x="42" y="245">'+esc(min.toFixed(2))+'</text><text x="820" y="245">'+esc(max.toFixed(2))+'</text><text x="45" y="18">Frequency</text>';svg.innerHTML=s}
 function qualityChecks(){
- var exact=new Map(),ids=new Map(),missing=0,invalidDates=[],invalidNums=[],dupRows=[],conflicts=[];
- rows.forEach(function(r,i){headers.forEach(function(h){if(isBlank(r[h]))missing++});var key=headers.map(function(h){return String(r[h]??"")}).join("\u001f");if(exact.has(key))dupRows.push(i);else exact.set(key,i);
- var id=r.TransactionID;if(!isBlank(id)){if(!ids.has(id))ids.set(id,[]);ids.get(id).push(i)}
- if(r.Date&&!isBlank(r.Date)&&isNaN(Date.parse(r.Date)))invalidDates.push(i);
- ["Amount","RequestedAmount"].forEach(function(c){if(headers.indexOf(c)>=0&&!isBlank(r[c])&&!Number.isFinite(Number(String(r[c]).replace(/,/g,""))))invalidNums.push({i:i,c:c})})
+ var exact=new Map(),ids=new Map(),missing=0,invalidDates=[],invalidNums=[],negativeAmounts=[],outsidePeriod=[],unknownStatuses=[],dupRows=[],conflicts=[];
+ rows.forEach(function(r,i){
+  headers.forEach(function(h){if(isBlank(r[h]))missing++});
+  var key=headers.map(function(h){return String(r[h]??"")}).join("\u001f");
+  if(exact.has(key))dupRows.push(i);else exact.set(key,i);
+  var id=r.TransactionID;
+  if(!isBlank(id)){if(!ids.has(id))ids.set(id,[]);ids.get(id).push(i)}
+  if(headers.indexOf("Date")>=0&&!isBlank(r.Date)){
+   var d=new Date(String(r.Date).trim()+"T00:00:00Z");
+   if(isNaN(d.getTime()))invalidDates.push(i);else if(d.getUTCFullYear()!==2075)outsidePeriod.push(i);
+  }
+  ["Amount","RequestedAmount"].forEach(function(c){
+   if(headers.indexOf(c)>=0&&!isBlank(r[c])){
+    var n=Number(String(r[c]).replace(/,/g,""));
+    if(!Number.isFinite(n))invalidNums.push({i:i,c:c});
+    else if(c==="Amount"&&n<0)negativeAmounts.push({i:i,c:c});
+   }
+  });
+  if(headers.indexOf("ApprovalStatus")>=0&&!isBlank(r.ApprovalStatus)&&["Approved","Pending","Rejected"].indexOf(String(r.ApprovalStatus).trim())<0)unknownStatuses.push(i);
  });
- ids.forEach(function(list,id){if(list.length>1){var signatures=list.map(function(i){return headers.filter(function(h){return h!=="TransactionID"}).map(function(h){return String(rows[i][h]??"")}).join("\u001f")});if(new Set(signatures).size>1)conflicts.push({id:id,rows:list.map(function(i){return i+1}).join(", ")})}});
+ ids.forEach(function(list,id){
+  if(list.length>1){
+   var signatures=list.map(function(i){return headers.filter(function(h){return h!=="TransactionID"}).map(function(h){return String(rows[i][h]??"")}).join("\u001f")});
+   if(new Set(signatures).size>1)conflicts.push({id:id,rows:list.map(function(i){return i+1}).join(", ")});
+  }
+ });
  var idMissing=headers.indexOf("TransactionID")>=0?rows.filter(function(r){return isBlank(r.TransactionID)}).length:0;
- $("qualitySummary").innerHTML='<div class="stats">'+[["Blank cells",missing],["Exact duplicate rows",dupRows.length],["Repeated TransactionIDs",Array.from(ids.values()).filter(function(x){return x.length>1}).length],["Conflicting IDs",conflicts.length],["Invalid dates",invalidDates.length],["Non-numeric amounts",invalidNums.length],["Missing TransactionID",idMissing],["Repeated ID groups",conflicts.length]].map(function(x){return '<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div>';
- var issueData=[];conflicts.forEach(function(x){issueData.push({Issue:"Conflicting TransactionID",Detail:x.id,Rows:x.rows})});dupRows.forEach(function(i){issueData.push({Issue:"Exact duplicate row",Detail:"Duplicate of an earlier identical record",Rows:String(i+1)})});invalidDates.forEach(function(i){issueData.push({Issue:"Invalid date",Detail:rows[i].Date,Rows:String(i+1)})});invalidNums.forEach(function(x){issueData.push({Issue:"Non-numeric "+x.c,Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
- $("issues").innerHTML=table(issueData,["Issue","Detail","Rows"],false)
+ var metrics=[["Blank cells",missing],["Exact duplicate rows",dupRows.length],["Repeated TransactionIDs",Array.from(ids.values()).filter(function(x){return x.length>1}).length],["Conflicting IDs",conflicts.length],["Invalid dates",invalidDates.length],["Outside 2075",outsidePeriod.length],["Non-numeric amounts",invalidNums.length],["Negative Amount values",negativeAmounts.length],["Unknown approval statuses",unknownStatuses.length],["Missing TransactionID",idMissing]];
+ $("qualitySummary").innerHTML='<div class="stats">'+metrics.map(function(x){return '<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>'}).join("")+'</div><p class="hint">Project-specific checks: review period 2075, Agency should be TGF, and ApprovalStatus values are expected to be Approved, Pending or Rejected. Negative Amounts are flagged for investigation, not automatically changed.</p>';
+ var issueData=[];
+ conflicts.forEach(function(x){issueData.push({Issue:"Conflicting TransactionID",Detail:x.id,Rows:x.rows})});
+ dupRows.forEach(function(i){issueData.push({Issue:"Exact duplicate row",Detail:"Duplicate of an earlier identical record",Rows:String(i+1)})});
+ invalidDates.forEach(function(i){issueData.push({Issue:"Invalid date",Detail:rows[i].Date,Rows:String(i+1)})});
+ invalidNums.forEach(function(x){issueData.push({Issue:"Non-numeric "+x.c,Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
+ negativeAmounts.forEach(function(x){issueData.push({Issue:"Negative Amount — review",Detail:rows[x.i][x.c],Rows:String(x.i+1)})});
+ outsidePeriod.forEach(function(i){issueData.push({Issue:"Date outside 2075",Detail:rows[i].Date,Rows:String(i+1)})});
+ unknownStatuses.forEach(function(i){issueData.push({Issue:"Unrecognised ApprovalStatus",Detail:rows[i].ApprovalStatus,Rows:String(i+1)})});
+ $("issues").innerHTML=table(issueData,["Issue","Detail","Rows"],false);
 }
 function refreshExport(){$("exportSummary").innerHTML='<p class="notice">Current working copy: <strong>'+rows.length+'</strong> records · Logged changes: <strong>'+changeLog.length+'</strong> · Original uploaded records: <strong>'+original.length+'</strong>. Export creates a new file and does not overwrite your source CSV.</p>';$("logTable").innerHTML=table(changeLog.slice().reverse(),["timestamp","action","row","field","oldValue","newValue","reason"],false)}
 function refreshAll(rebuildT2){refreshTop();renderT1();qualityChecks();if(rebuildT2!==false)renderT2();refreshExport()}
@@ -116,7 +156,20 @@ $("resetBtn").addEventListener("click",function(){rows=original.map(function(r){
 $("search").addEventListener("input",renderT2);$("filterColumn").addEventListener("change",function(){updateFilterValues();renderT2()});$("filterValue").addEventListener("change",renderT2);$("sortColumn").addEventListener("change",renderT2);$("sortDirection").addEventListener("change",renderT2);$("clearFilters").addEventListener("click",function(){$("search").value="";$("filterColumn").value="";updateFilterValues();$("sortColumn").value="";renderT2()});$("showAll").addEventListener("click",function(){$("search").value="";$("filterColumn").value="";$("sortColumn").value="";renderT2()});$("focusText").addEventListener("click",showTextDetails);
 $("calculateStats").addEventListener("click",function(){var c=$("statColumn").value;$("statistics").innerHTML=c?'<h3>'+esc(c)+'</h3>'+statsHTML(c):'<p class="muted">Choose a numeric column first.</p>'});
 $("calculateOutliers").addEventListener("click",function(){var c=$("outlierColumn").value;if(c)outlierAnalysis(c)});
-$("trimBtn").addEventListener("click",function(){var count=0;rows.forEach(function(r,i){headers.forEach(function(h){if(typeof r[h]==="string"&&r[h]!==r[h].trim()){var old=r[h],v=old.trim();r[h]=v;log("Trim whitespace",i+1,h,old,v,"Removed leading/trailing whitespace");count++}})});refreshAll();$("qualitySummary").insertAdjacentHTML("beforeend",'<p class="good">Trimmed '+count+' text cells. Review the change log.</p>')});
+$("previewTrimBtn").addEventListener("click",function(){
+ pendingChanges=[];
+ rows.forEach(function(r,i){headers.forEach(function(col){if(typeof r[col]==="string"&&r[col]!==r[col].trim())pendingChanges.push({i:i,h:col,old:r[col],value:r[col].trim()})})});
+ $("correctionPreview").innerHTML=pendingChanges.length?"<strong>Preview:</strong> "+pendingChanges.length+" cell(s) will have leading/trailing whitespace removed. First examples: "+pendingChanges.slice(0,5).map(function(x){return "row "+(x.i+1)+" / "+esc(x.h)+": “"+esc(x.old)+"” → “"+esc(x.value)+"”"}).join("; ")+". Review before applying.":"<strong>No whitespace corrections needed.</strong>";
+ $("applyPreviewBtn").disabled=!pendingChanges.length;
+});
+$("applyPreviewBtn").addEventListener("click",function(){
+ if(!pendingChanges.length)return;
+ var applied=pendingChanges.slice();
+ applied.forEach(function(x){rows[x.i][x.h]=x.value;log("Trim whitespace",x.i+1,x.h,x.old,x.value,"Applied after preview; removed leading/trailing whitespace")});
+ pendingChanges=[];$("applyPreviewBtn").disabled=true;
+ $("correctionPreview").textContent="Applied "+applied.length+" reviewed correction(s). Checks and summary counts have been recalculated.";
+ refreshAll();
+});
 $("removeExactBtn").addEventListener("click",function(){var seen=new Set(),kept=[],removed=0;rows.forEach(function(r,i){var key=headers.map(function(h){return String(r[h]??"")}).join("\u001f");if(seen.has(key)){removed++;log("Removed exact duplicate",i+1,"","Identical row","Removed","Exact match to an earlier row")}else{seen.add(key);kept.push(r)}});rows=kept;refreshAll();$("qualitySummary").insertAdjacentHTML("beforeend",'<p class="good">Removed '+removed+' exact duplicate rows. Confirm the change log before exporting.</p>')});
 $("refreshQuality").addEventListener("click",function(){qualityChecks()});
 $("exportCsv").addEventListener("click",function(){download("TGF_cleaned_"+fileName,toCSV(rows,headers),"text/csv;charset=utf-8")});
